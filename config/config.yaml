@@ -1,0 +1,31 @@
+server:
+  port: 8080
+  host: "0.0.0.0"
+  mode: "debug"
+  read_timeout: 30
+  write_timeout: 30
+
+database:
+  host: "localhost"
+  port: 5432
+  user: "postgres"
+  password: "wjlroot"
+  dbname: "webhook_db"
+  sslmode: "disable"
+  max_open_conns: 100
+  max_idle_conns: 10
+
+redis:
+  host: "localhost"
+  port: 6379
+  password: ""
+  db: 0
+
+jwt:
+  secret: "your-secret-key-here-change-in-production"
+  expire_time: 24
+
+log:
+  level: "info"
+  format: "json"
+  output: "stdout"

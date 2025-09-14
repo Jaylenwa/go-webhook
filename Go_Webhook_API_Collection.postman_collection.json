@@ -1,0 +1,1098 @@
+{
+	"info": {
+		"_postman_id": "go-webhook-api-collection",
+		"name": "Go Webhook API Collection",
+		"description": "这是一个多租户的Webhook消息协作系统，支持群组、机器人、消息管理等功能。\n\n## 测试流程\n1. 创建租户\n2. 创建用户\n3. 创建群组\n4. 创建机器人\n5. 测试Webhook功能\n6. 验证消息接收",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "go-webhook-api"
+	},
+	"item": [
+		{
+			"name": "健康检查",
+			"item": [
+				{
+					"name": "健康检查",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": ["{{base_url}}"],
+							"path": ["health"]
+						},
+						"description": "检查服务是否正常运行"
+					},
+					"response": []
+				}
+			],
+			"description": "系统健康状态检查"
+		},
+		{
+			"name": "租户管理",
+			"item": [
+				{
+					"name": "创建租户",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"测试公司\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/tenants",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "tenants"]
+						},
+						"description": "创建一个新的租户"
+					},
+					"response": []
+				},
+				{
+					"name": "获取租户列表",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/tenants?page=1&page_size=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "tenants"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "page_size",
+									"value": "10",
+									"description": "每页数量"
+								}
+							]
+						},
+						"description": "分页获取租户列表"
+					},
+					"response": []
+				},
+				{
+					"name": "获取租户详情",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/tenants/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "tenants", "1"]
+						},
+						"description": "根据租户ID获取租户详细信息"
+					},
+					"response": []
+				},
+				{
+					"name": "更新租户",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"更新后的公司名称\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/tenants/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "tenants", "1"]
+						},
+						"description": "根据租户ID更新租户信息"
+					},
+					"response": []
+				},
+				{
+					"name": "删除租户",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/tenants/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "tenants", "1"]
+						},
+						"description": "根据租户ID删除租户"
+					},
+					"response": []
+				},
+				{
+					"name": "获取租户统计",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/tenants/1/stats",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "tenants", "1", "stats"]
+						},
+						"description": "获取指定租户的统计信息"
+					},
+					"response": []
+				}
+			],
+			"description": "租户的增删改查操作"
+		},
+		{
+			"name": "用户管理",
+			"item": [
+				{
+					"name": "创建用户",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tenant_id\": 1,\n  \"name\": \"测试用户\",\n  \"email\": \"test@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/users",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users"]
+						},
+						"description": "创建一个新的用户"
+					},
+					"response": []
+				},
+				{
+					"name": "获取用户列表",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/users?tenant_id=1&page=1&page_size=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users"],
+							"query": [
+								{
+									"key": "tenant_id",
+									"value": "1",
+									"description": "租户ID（必需）"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "page_size",
+									"value": "10",
+									"description": "每页数量"
+								}
+							]
+						},
+						"description": "分页获取指定租户的用户列表"
+					},
+					"response": []
+				},
+				{
+					"name": "获取用户详情",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/users/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users", "1"]
+						},
+						"description": "根据用户ID获取用户详细信息"
+					},
+					"response": []
+				},
+				{
+					"name": "更新用户",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"更新后的用户名\",\n  \"email\": \"updated@example.com\",\n  \"status\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/users/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users", "1"]
+						},
+						"description": "根据用户ID更新用户信息"
+					},
+					"response": []
+				},
+				{
+					"name": "删除用户",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/users/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users", "1"]
+						},
+						"description": "根据用户ID删除用户"
+					},
+					"response": []
+				},
+				{
+					"name": "获取用户所属群组",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/users/1/groups",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "users", "1", "groups"]
+						},
+						"description": "获取指定用户所属的所有群组"
+					},
+					"response": []
+				}
+			],
+			"description": "用户的增删改查操作"
+		},
+		{
+			"name": "群组管理",
+			"item": [
+				{
+					"name": "创建群组",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tenant_id\": 1,\n  \"name\": \"测试群组\",\n  \"description\": \"这是一个测试群组\",\n  \"is_private\": false,\n  \"created_by\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/groups",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "groups"]
+						},
+						"description": "创建一个新的群组"
+					},
+					"response": []
+				},
+				{
+					"name": "获取群组列表",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/groups?tenant_id=1&page=1&page_size=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "groups"],
+							"query": [
+								{
+									"key": "tenant_id",
+									"value": "1",
+									"description": "租户ID（必需）"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "page_size",
+									"value": "10",
+									"description": "每页数量"
+								}
+							]
+						},
+						"description": "分页获取指定租户的群组列表"
+					},
+					"response": []
+				},
+				{
+					"name": "获取群组详情",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/groups/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "groups", "1"]
+						},
+						"description": "根据群组ID获取群组详细信息"
+					},
+					"response": []
+				},
+				{
+					"name": "更新群组",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"更新后的群组名\",\n  \"description\": \"更新后的描述\",\n  \"is_private\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/groups/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "groups", "1"]
+						},
+						"description": "根据群组ID更新群组信息"
+					},
+					"response": []
+				},
+				{
+					"name": "删除群组",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/groups/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "groups", "1"]
+						},
+						"description": "根据群组ID删除群组"
+					},
+					"response": []
+				},
+				{
+					"name": "获取群组成员",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/groups/1/members",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "groups", "1", "members"]
+						},
+						"description": "获取指定群组的所有成员"
+					},
+					"response": []
+				},
+				{
+					"name": "添加群组成员",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"member_id\": 1,\n  \"member_type\": \"user\",\n  \"role\": \"member\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/groups/1/members",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "groups", "1", "members"]
+						},
+						"description": "向指定群组添加新成员"
+					},
+					"response": []
+				},
+				{
+					"name": "移除群组成员",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/groups/1/members/1?member_type=user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "groups", "1", "members", "1"],
+							"query": [
+								{
+									"key": "member_type",
+									"value": "user",
+									"description": "成员类型（必需）"
+								}
+							]
+						},
+						"description": "从指定群组中移除成员"
+					},
+					"response": []
+				},
+				{
+					"name": "更新成员角色",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"role\": \"admin\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/groups/1/members/1/role",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "groups", "1", "members", "1", "role"]
+						},
+						"description": "更新指定群组成员的角色"
+					},
+					"response": []
+				}
+			],
+			"description": "群组的增删改查和成员管理操作"
+		},
+		{
+			"name": "机器人管理",
+			"item": [
+				{
+					"name": "创建机器人",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tenant_id\": 1,\n  \"group_id\": 1,\n  \"name\": \"通知机器人\",\n  \"description\": \"用于接收外部通知的机器人\",\n  \"permissions\": {\n    \"send_message\": true,\n    \"read_message\": true\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/bots",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bots"]
+						},
+						"description": "创建一个新的机器人，自动生成Token和Secret"
+					},
+					"response": []
+				},
+				{
+					"name": "获取机器人列表",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bots?tenant_id=1&page=1&page_size=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bots"],
+							"query": [
+								{
+									"key": "tenant_id",
+									"value": "1",
+									"description": "租户ID"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "page_size",
+									"value": "10",
+									"description": "每页数量"
+								}
+							]
+						},
+						"description": "分页获取机器人列表，支持按租户过滤"
+					},
+					"response": []
+				},
+				{
+					"name": "获取机器人详情",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bots/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bots", "1"]
+						},
+						"description": "根据机器人ID获取机器人详细信息"
+					},
+					"response": []
+				},
+				{
+					"name": "更新机器人",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"更新后的机器人名\",\n  \"description\": \"更新后的描述\",\n  \"permissions\": {\n    \"send_message\": true,\n    \"read_message\": true,\n    \"admin\": false\n  },\n  \"status\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/bots/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bots", "1"]
+						},
+						"description": "根据机器人ID更新机器人信息"
+					},
+					"response": []
+				},
+				{
+					"name": "删除机器人",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bots/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bots", "1"]
+						},
+						"description": "根据机器人ID删除机器人"
+					},
+					"response": []
+				},
+				{
+					"name": "重新生成Secret",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bots/1/regenerate-secret",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bots", "1", "regenerate-secret"]
+						},
+						"description": "重新生成机器人的Secret密钥"
+					},
+					"response": []
+				},
+				{
+					"name": "重新生成Token",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bots/1/regenerate-token",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bots", "1", "regenerate-token"]
+						},
+						"description": "重新生成机器人的Token"
+					},
+					"response": []
+				},
+				{
+					"name": "启用机器人",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bots/1/enable",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bots", "1", "enable"]
+						},
+						"description": "启用指定的机器人"
+					},
+					"response": []
+				},
+				{
+					"name": "禁用机器人",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bots/1/disable",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bots", "1", "disable"]
+						},
+						"description": "禁用指定的机器人"
+					},
+					"response": []
+				}
+			],
+			"description": "机器人的增删改查和状态管理操作"
+		},
+		{
+			"name": "消息管理",
+			"item": [
+				{
+					"name": "创建消息",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tenant_id\": 1,\n  \"group_id\": 1,\n  \"sender_id\": 1,\n  \"sender_type\": \"user\",\n  \"msg_type\": \"text\",\n  \"content\": {\n    \"text\": \"Hello World!\"\n  },\n  \"metadata\": {\n    \"priority\": \"normal\"\n  },\n  \"dedupe_key\": \"msg_001\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/messages",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "messages"]
+						},
+						"description": "在指定群组中创建一条新消息"
+					},
+					"response": []
+				},
+				{
+					"name": "获取消息详情",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/messages/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "messages", "1"]
+						},
+						"description": "根据消息ID获取消息详细信息"
+					},
+					"response": []
+				},
+				{
+					"name": "获取消息列表",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/messages?group_id=1&page=1&page_size=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "messages"],
+							"query": [
+								{
+									"key": "group_id",
+									"value": "1",
+									"description": "群组ID"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "page_size",
+									"value": "10",
+									"description": "每页数量"
+								}
+							]
+						},
+						"description": "分页获取消息列表，支持按群组、租户、时间等条件过滤"
+					},
+					"response": []
+				},
+				{
+					"name": "删除消息",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/messages/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "messages", "1"]
+						},
+						"description": "根据消息ID删除消息"
+					},
+					"response": []
+				},
+				{
+					"name": "搜索消息",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/messages/search?tenant_id=1&q=hello&page=1&page_size=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "messages", "search"],
+							"query": [
+								{
+									"key": "tenant_id",
+									"value": "1",
+									"description": "租户ID（必需）"
+								},
+								{
+									"key": "q",
+									"value": "hello",
+									"description": "搜索关键词（必需）"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "page_size",
+									"value": "10",
+									"description": "每页数量"
+								}
+							]
+						},
+						"description": "在指定租户中搜索消息内容"
+					},
+					"response": []
+				},
+				{
+					"name": "获取消息统计",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/messages/stats?tenant_id=1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "messages", "stats"],
+							"query": [
+								{
+									"key": "tenant_id",
+									"value": "1",
+									"description": "租户ID（必需）"
+								}
+							]
+						},
+						"description": "获取指定租户的消息统计信息"
+					},
+					"response": []
+				}
+			],
+			"description": "消息的增删改查和搜索操作"
+		},
+		{
+			"name": "Webhook管理",
+			"item": [
+				{
+					"name": "接收Webhook消息",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-Signature",
+								"value": "{{webhook_signature}}",
+								"description": "HMAC-SHA256签名"
+							},
+							{
+								"key": "X-Timestamp",
+								"value": "{{webhook_timestamp}}",
+								"description": "时间戳"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"msg_type\": \"text\",\n  \"content\": {\n    \"text\": \"Hello from external system!\"\n  },\n  \"metadata\": {\n    \"source\": \"external\",\n    \"priority\": \"high\"\n  },\n  \"dedupe_key\": \"webhook_001\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/bot/webhook/{{bot_token}}",
+							"host": ["{{base_url}}"],
+							"path": ["bot", "webhook", "{{bot_token}}"]
+						},
+						"description": "接收外部系统的Webhook消息，验证签名后将消息发送到机器人所在群组"
+					},
+					"response": []
+				},
+				{
+					"name": "获取Webhook接收记录",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/webhooks/receipts/1?page=1&page_size=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "webhooks", "receipts", "1"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "page_size",
+									"value": "10",
+									"description": "每页数量"
+								}
+							]
+						},
+						"description": "根据机器人ID获取Webhook接收记录列表"
+					},
+					"response": []
+				},
+				{
+					"name": "重试失败的Webhook",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/webhooks/retry/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "webhooks", "retry", "1"]
+						},
+						"description": "重试指定ID的失败Webhook"
+					},
+					"response": []
+				},
+				{
+					"name": "发送Webhook到外部系统",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"target_url\": \"https://api.example.com/webhook\",\n  \"payload\": {\n    \"message\": \"Hello from our system!\",\n    \"timestamp\": \"{{$timestamp}}\"\n  },\n  \"headers\": {\n    \"Authorization\": \"Bearer {{external_token}}\",\n    \"User-Agent\": \"GoWebhook/1.0\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/webhooks/send",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "webhooks", "send"]
+						},
+						"description": "向外部系统发送Webhook消息"
+					},
+					"response": []
+				}
+			],
+			"description": "Webhook的接收、发送和重试操作"
+		},
+		{
+			"name": "认证管理",
+			"item": [
+				{
+					"name": "用户注册",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tenant_id\": 1,\n  \"name\": \"新用户\",\n  \"email\": \"newuser@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "auth", "register"]
+						},
+						"description": "注册新用户账号"
+					},
+					"response": []
+				},
+				{
+					"name": "用户登录",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "auth", "login"]
+						},
+						"description": "用户登录获取访问令牌"
+					},
+					"response": []
+				},
+				{
+					"name": "刷新访问令牌",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"{{refresh_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/auth/refresh",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "auth", "refresh"]
+						},
+						"description": "使用刷新令牌获取新的访问令牌"
+					},
+					"response": []
+				}
+			],
+			"description": "用户认证和令牌管理"
+		},
+		{
+			"name": "管理后台",
+			"item": [
+				{
+					"name": "获取仪表板数据",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}",
+								"description": "访问令牌"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/admin/dashboard",
+							"host": ["{{base_url}}"],
+							"path": ["admin", "dashboard"]
+						},
+						"description": "获取系统整体统计信息和趋势数据"
+					},
+					"response": []
+				},
+				{
+					"name": "获取系统日志",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}",
+								"description": "访问令牌"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/admin/logs?page=1&page_size=10",
+							"host": ["{{base_url}}"],
+							"path": ["admin", "logs"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "页码"
+								},
+								{
+									"key": "page_size",
+									"value": "10",
+									"description": "每页数量"
+								}
+							]
+						},
+						"description": "分页获取系统操作日志"
+					},
+					"response": []
+				},
+				{
+					"name": "获取系统指标",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}",
+								"description": "访问令牌"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/admin/metrics?metric=all&period=day",
+							"host": ["{{base_url}}"],
+							"path": ["admin", "metrics"],
+							"query": [
+								{
+									"key": "metric",
+									"value": "all",
+									"description": "指标名称"
+								},
+								{
+									"key": "period",
+									"value": "day",
+									"description": "时间周期"
+								}
+							]
+						},
+						"description": "获取系统性能指标和监控数据"
+					},
+					"response": []
+				}
+			],
+			"description": "管理后台的统计和监控功能"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// 设置时间戳变量",
+					"pm.globals.set('timestamp', Math.floor(Date.now() / 1000));",
+					"pm.globals.set('webhook_timestamp', Math.floor(Date.now() / 1000));"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string",
+			"description": "API基础URL"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string",
+			"description": "访问令牌，登录后获取"
+		},
+		{
+			"key": "refresh_token",
+			"value": "",
+			"type": "string",
+			"description": "刷新令牌，登录后获取"
+		},
+		{
+			"key": "bot_token",
+			"value": "",
+			"type": "string",
+			"description": "机器人Token，创建机器人后获取"
+		},
+		{
+			"key": "webhook_signature",
+			"value": "",
+			"type": "string",
+			"description": "Webhook签名，需要根据Secret计算"
+		},
+		{
+			"key": "external_token",
+			"value": "",
+			"type": "string",
+			"description": "外部系统访问令牌"
+		}
+	]
+}

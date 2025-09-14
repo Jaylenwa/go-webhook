@@ -1,0 +1,236 @@
+# 目标
+
+构建一个具备“群组（Group/Channel）+ 机器人（Bot）+ Webhook”的消息协作基础设施：
+
+- 外部系统可向“机器人专属 Webhook”发送消息，消息进入机器人所属群组。
+- 支持事件订阅、签名校验、重试与回放、富消息格式、权限与审计。
+- 面向多租户、可水平扩展、具备可观测性与合规的生产级方案。
+
+技术栈
+golang
+gin
+gorm
+PostgreSQL
+可选：redis、kafka
+
+------
+
+# 一、范围界定
+
+## 1.1 功能性需求
+
+- 组织/租户（Tenant）管理
+- 群组（Group）创建、成员管理（用户与机器人）
+- 机器人（Bot）创建、启停、配置 Secret 与回调权限
+- 机器人专属 Webhook 接口（入站）
+- 群组消息时间线（Message Timeline）
+- 消息分发（实时拉取/推送、通知）
+- 管理后台：查看/搜索推送记录、失败重试、回放
+- 审计日志与操作留痕
+
+# 
+
+------
+
+# 三、数据模型（PostgreSQL，JSONB 友好）
+
+> 以多租户（tenant_id）为主轴，关键业务表加租户前缀，JSONB 存富消息。
+
+```sql
+-- 租户
+CREATE TABLE tenants (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(128) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 用户
+CREATE TABLE users (
+  id BIGSERIAL PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,               -- 租户ID，应用层保证有效性
+  name VARCHAR(128) NOT NULL,
+  email VARCHAR(256) UNIQUE,
+  status SMALLINT NOT NULL DEFAULT 1,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 群组
+CREATE TABLE groups (
+  id BIGSERIAL PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  name VARCHAR(128) NOT NULL,
+  is_private BOOLEAN NOT NULL DEFAULT FALSE,
+  created_by BIGINT,                       -- 用户ID，应用层校验
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_groups_tenant ON groups(tenant_id);
+
+-- 群组成员（用户/机器人）
+CREATE TYPE member_type AS ENUM ('user','bot');
+CREATE TABLE group_members (
+  group_id BIGINT NOT NULL,
+  member_id BIGINT NOT NULL,
+  member_type member_type NOT NULL,
+  role VARCHAR(32) NOT NULL DEFAULT 'member',
+  UNIQUE(group_id, member_id, member_type)
+);
+
+-- 机器人
+CREATE TABLE bots (
+  id BIGSERIAL PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  group_id BIGINT NOT NULL,
+  name VARCHAR(128) NOT NULL,
+  token VARCHAR(64) UNIQUE NOT NULL,        -- 用于路径 /bot/webhook/{token}
+  secret VARCHAR(128) NOT NULL,             -- HMAC secret
+  status SMALLINT NOT NULL DEFAULT 1,       -- 1启用 0停用
+  permissions JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_bots_group ON bots(group_id);
+
+-- 消息（群组时间线）
+CREATE TYPE sender_type AS ENUM ('user','bot');
+CREATE TABLE messages (
+  id BIGSERIAL PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  group_id BIGINT NOT NULL,
+  sender_id BIGINT NOT NULL,
+  sender_type sender_type NOT NULL,
+  msg_type VARCHAR(32) NOT NULL,            -- text/card/markdown/file
+  content JSONB NOT NULL,                   -- 富文本/卡片 JSON
+  dedupe_key VARCHAR(64),                   -- 幂等键
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_messages_group_time ON messages(group_id, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS uid_msg_dedupe ON messages(tenant_id, dedupe_key) WHERE dedupe_key IS NOT NULL;
+
+-- Webhook 接收记录（审计+重试/回放）
+CREATE TABLE webhook_receipts (
+  id BIGSERIAL PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  bot_id BIGINT NOT NULL,
+  request_headers JSONB NOT NULL,
+  request_body JSONB NOT NULL,
+  signature VARCHAR(256),
+  timestamp_ms BIGINT,
+  status VARCHAR(32) NOT NULL,              -- accepted/failed/duplicated
+  error TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 出站投递结果（可选：如果需要反向回调）
+CREATE TABLE deliveries (
+  id BIGSERIAL PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  target_url TEXT NOT NULL,
+  payload JSONB NOT NULL,
+  attempt INT NOT NULL DEFAULT 0,
+  max_attempts INT NOT NULL DEFAULT 6,
+  last_status INT,
+  next_try_at TIMESTAMPTZ,
+  dead_letter BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+```
+
+### 3.1 消息内容规范（示例）
+
+```json
+{
+  "msg_type": "text",
+  "content": { "text": "订单服务异常：500 @ 14:03" },
+  "metadata": {
+    "source": "ops-alert",
+    "severity": "critical",
+    "tags": ["order", "prod"]
+  }
+}
+```
+
+
+
+
+
+## 🔹 一、群组相关
+
+创建群组（name/description）
+
+编辑群组信息
+
+删除群组
+
+群组成员管理
+
+- 邀请用户
+- 移除用户
+- 查看群成员列表
+
+群组内机器人管理
+
+- 添加机器人
+- 移除机器人
+- 查看群内所有机器人
+
+------
+
+## 🔹 二、机器人相关
+
+1. 创建机器人（自动生成 webhook 地址 + secret）
+2. 查看机器人信息（id、name、所属群组、webhook 地址、secret）
+3. 更新机器人（修改 name 等）
+4. 删除机器人
+5. 机器人消息权限（绑定群组，只能发群消息）
+6. 签名验证（Webhook 消息合法性校验）
+
+------
+
+## 🔹 三、消息相关
+
+1. 消息类型支持
+   - 文本消息
+   - 富文本消息
+   - 卡片消息（结构化 JSON）
+   - 图片/文件（可扩展）
+2. 发送消息
+   - 用户发消息到群组
+   - 机器人（Webhook）发消息到群组
+   - 机器人调用 API 主动发消息
+3. 接收消息
+   - 群组消息列表（分页查询）
+   - 消息详情（by id）
+4. 消息存储
+   - 持久化（数据库 JSONB）
+   - 排序、检索、过滤
+5. 消息事件分发（异步广播给群内所有用户/机器人）
+6. 消息幂等（避免重复投递）
+
+------
+
+## 🔹 四、Webhook 相关
+
+1. Webhook 地址生成：`/bot/webhook/{bot_token}`
+2. 签名校验：timestamp + secret + body
+3. 重试机制：失败重试、最大次数、死信队列
+4. 日志审计：记录 webhook 调用日志
+
+------
+
+## 🔹 五、用户体系
+
+1. 用户注册/登录（简化可以只做内部账号体系）
+2. 用户信息（id、name、email）
+3. 用户所属群组查询
+
+
+
+------
+
+## 🔹 八、管理后台（可选）
+
+1. 群组管理
+2. 机器人管理（生成 webhook 地址、重置 secret）
+3. 消息查看（搜索、审计）
+4. 调用统计（Webhook 调用次数、失败率）
+
